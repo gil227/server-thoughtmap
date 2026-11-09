@@ -2,6 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Nodes } from './nodes.entity';
+import { CreateNodeDto } from './dto/nodes.dto.create';
+import { validateNodeContent } from './nodes.validate';
+import { UpdateNodeDto } from './dto/nodes.dto.update';
 
 @Injectable()
 export class NodesService {
@@ -16,17 +19,8 @@ export class NodesService {
     });
   }
 
-  async create(
-    canvasId: string,
-    dto: {
-      type: 'text' | 'image';
-      content: string;
-      positionX: number;
-      positionY: number;
-      width: number;
-      height: number;
-    },
-  ): Promise<Nodes> {
+  async create(canvasId: string, dto: CreateNodeDto): Promise<Nodes> {
+    validateNodeContent(dto.type, dto.content);
     const node = this.nodesRepository.create({
       canvasId,
       ...dto,
@@ -34,18 +28,10 @@ export class NodesService {
     return this.nodesRepository.save(node);
   }
 
-  async update(
-    nodeId: string,
-    dto: Partial<{
-      content: string;
-      positionX: number;
-      positionY: number;
-      width: number;
-      height: number;
-    }>,
-  ): Promise<Nodes> {
+  async update(nodeId: string, dto: UpdateNodeDto): Promise<Nodes> {
     const node = await this.nodesRepository.findOne({ where: { id: nodeId } });
     if (!node) throw new NotFoundException('노드를 찾을 수 없습니다');
+    if (dto.content !== undefined) validateNodeContent(node.type, dto.content);
     Object.assign(node, dto);
     return this.nodesRepository.save(node);
   }

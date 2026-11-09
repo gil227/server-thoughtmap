@@ -7,6 +7,8 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Canvas } from '../canvases/canvas.entity';
+import { NODE_TYPES } from './nodes.types';
+import type { NodeType, NodeContent } from './nodes.types';
 
 @Entity('nodes')
 export class Nodes {
@@ -20,11 +22,11 @@ export class Nodes {
   @Column({ name: 'canvas_id' })
   canvasId: string;
 
-  @Column({ type: 'enum', enum: ['text', 'image'] })
-  type: 'text' | 'image';
+  @Column({ type: 'enum', enum: NODE_TYPES })
+  type: NodeType;
 
-  @Column({ type: 'text', nullable: true })
-  content: string;
+  @Column({ type: 'jsonb' })
+  content: NodeContent;
 
   @Column({ type: 'float' })
   positionX: number;

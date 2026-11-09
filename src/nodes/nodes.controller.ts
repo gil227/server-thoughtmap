@@ -10,6 +10,8 @@ import {
 } from '@nestjs/common';
 import { JwtGuard } from '../auth/guards/jwt.guard';
 import { NodesService } from './nodes.service';
+import { CreateNodeDto } from './dto/nodes.dto.create';
+import { UpdateNodeDto } from './dto/nodes.dto.update';
 
 @Controller('canvases/:canvasId/nodes')
 @UseGuards(JwtGuard)
@@ -25,14 +27,7 @@ export class NodesController {
   create(
     @Param('canvasId') canvasId: string,
     @Body()
-    body: {
-      type: 'text' | 'image';
-      content: string;
-      positionX: number;
-      positionY: number;
-      width: number;
-      height: number;
-    },
+    body: CreateNodeDto,
   ) {
     return this.nodesService.create(canvasId, body);
   }
@@ -41,13 +36,7 @@ export class NodesController {
   update(
     @Param('nodeId') nodeId: string,
     @Body()
-    body: Partial<{
-      content: string;
-      positionX: number;
-      positionY: number;
-      width: number;
-      height: number;
-    }>,
+    body: UpdateNodeDto,
   ) {
     return this.nodesService.update(nodeId, body);
   }

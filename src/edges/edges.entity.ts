@@ -18,11 +18,11 @@ export class Edges {
   @JoinColumn({ name: 'canvas_id' })
   canvas: Canvas;
 
-  @ManyToOne(() => Nodes)
+  @ManyToOne(() => Nodes, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'source_node_id' })
   sourceNode: Nodes;
 
-  @ManyToOne(() => Nodes)
+  @ManyToOne(() => Nodes, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'target_node_id' })
   targetNode: Nodes;
 
