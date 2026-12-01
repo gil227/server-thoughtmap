@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Request,
   Delete,
   Get,
   Param,
@@ -13,14 +14,16 @@ import { NodesService } from './nodes.service';
 import { CreateNodeDto } from './dto/nodes.dto.create';
 import { UpdateNodeDto } from './dto/nodes.dto.update';
 
+type JwtRequest = { user: { sub: string } };
+
 @Controller('canvases/:canvasId/nodes')
 @UseGuards(JwtGuard)
 export class NodesController {
   constructor(private nodesService: NodesService) {}
 
   @Get()
-  findAll(@Param('canvasId') canvasId: string) {
-    return this.nodesService.findAll(canvasId);
+  findAll(@Param('canvasId') canvasId: string, @Request() req: JwtRequest) {
+    return this.nodesService.findAll(canvasId, req.user.sub);
   }
 
   @Post()
@@ -28,21 +31,28 @@ export class NodesController {
     @Param('canvasId') canvasId: string,
     @Body()
     body: CreateNodeDto,
+    @Request() req: JwtRequest,
   ) {
-    return this.nodesService.create(canvasId, body);
+    return this.nodesService.create(canvasId, req.user.sub, body);
   }
 
   @Patch(':nodeId')
   update(
+    @Param('canvasId') canvasId: string,
     @Param('nodeId') nodeId: string,
     @Body()
     body: UpdateNodeDto,
+    @Request() req: JwtRequest,
   ) {
-    return this.nodesService.update(nodeId, body);
+    return this.nodesService.update(canvasId, nodeId, req.user.sub, body);
   }
 
   @Delete(':nodeId')
-  remove(@Param('nodeId') nodeId: string) {
-    return this.nodesService.remove(nodeId);
+  remove(
+    @Param('canvasId') canvasId: string,
+    @Param('nodeId') nodeId: string,
+    @Request() req: JwtRequest,
+  ) {
+    return this.nodesService.remove(canvasId, nodeId, req.user.sub);
   }
 }

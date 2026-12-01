@@ -9,5 +9,6 @@ import { AuthModule } from '../auth/auth.module';
   imports: [TypeOrmModule.forFeature([Canvas]), AuthModule],
   providers: [CanvasesService],
   controllers: [CanvasesController],
+  exports: [CanvasesService],
 })
 export class CanvasesModule {}
